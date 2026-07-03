@@ -1,0 +1,45 @@
+
+services:
+  app:
+    build: .
+    container_name: debales-webhook-engine
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      MONGO_URI: mongodb://mongodb:27017/debales-webhooks
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - debales-network
+
+  mongodb:
+    image: mongo:6.0
+    container_name: debales-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - debales-network
+
+  redis:
+    image: redis:7.0-alpine
+    container_name: debales-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - debales-network
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  debales-network:
+    driver: bridge
